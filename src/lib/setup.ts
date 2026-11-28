@@ -130,10 +130,16 @@ export function stepRoute(step: SetupStep): Href {
 }
 
 /** Opens the screen after `step`, or the app when setup is finished. */
-export function goAfter(router: { push: (h: Href) => void; replace: (h: Href) => void }, step: SetupStep) {
+export async function goAfter(router: { push: (h: Href) => void; replace: (h: Href) => void }, step: SetupStep) {
   const next = nextStep(step);
-  if (next) router.push(stepRoute(next));
-  else router.replace('/(tabs)' as Href);
+  if (next) return router.push(stepRoute(next));
+  // 28 Nov demo: the steps worked out at sign-in missed "Save your face" (it only showed after reopening the app).
+  // Before opening the app, look again; never after the face step itself, so its "Later" can't loop.
+  if (step !== 'face') {
+    const left = await loadPendingSteps().catch(() => [] as SetupStep[]);
+    if (left.length) return router.push(stepRoute(left[0]));
+  }
+  router.replace('/(tabs)' as Href);
 }
 
 /** "Step 2 of 4" for the current screen (counted over the steps this person actually has). */
