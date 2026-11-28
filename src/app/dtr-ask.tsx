@@ -16,7 +16,7 @@ export default function DtrAskScreen() {
 
   if (sent) {
     return <SentScreen title={t('dtrAsk.sentTitle')} text={t('dtrAsk.sentTicket', { ref: sent })} doneLabel={t('dtrAsk.done')}
-      onDone={() => router.replace('/(tabs)/dtr' as Href)} />;
+      onDone={() => router.replace('/dtr' as Href)} />;
   }
   return (
     <PushedScreen title={t('dtrAsk.title', { date: date ? dayLabel(date) : '' })} subtitle={t('dtrAsk.subtitle')} backLabel={t('common.back')}>

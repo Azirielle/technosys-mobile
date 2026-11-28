@@ -36,7 +36,7 @@ export default function ToolReportScreen() {
         text={t('toolReport.sentText')}
         doneLabel={t('dtrAsk.done')}
         onDone={() => {
-          router.replace('/(tabs)/tools' as Href);
+          router.replace('/tools' as Href); // My tools is /tools (no longer a tab): the old path showed "Unmatched Route"
         }}
       />
     );
