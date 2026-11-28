@@ -11,7 +11,6 @@ import * as Device from 'expo-device';
 import { supabase } from './supabase';
 import { checkThisPhone } from './signIn';
 import { myPinIsOwn } from './quickSignIn';
-import { myFace } from './face/faceCheck';
 import type { CompanyPolicy } from '../components/PolicyReaderModal';
 
 export type SetupStep = 'language' | 'rules' | 'phone' | 'pin' | 'permissions' | 'face';
@@ -117,7 +116,12 @@ export async function loadPendingSteps(): Promise<SetupStep[]> {
   if (isFieldStaff && (await checkThisPhone()) === 'unregistered') steps.push('phone');
   if (isFieldStaff && !(await myPinIsOwn().catch(() => true))) steps.push('pin'); // no signal: ask next time
   if (!permissionsDone) steps.push('permissions');
-  if (isFieldStaff && (await myFace(user.id).catch(() => 'skip')) === null) steps.push('face'); // no signal: the save fails and Later appears
+  // Ask unless the server says the face is saved: at sign-in the lookup can fail, and the phone's old copy (from a
+  // reset account) hid this step until the app was reopened (28 Nov). No signal: the save fails and Later appears.
+  if (isFieldStaff) {
+    const { data } = await supabase.from('face_enrollments').select('person_id').eq('person_id', user.id).maybeSingle();
+    if (!data) steps.push('face');
+  }
 
   pending = steps;
   total = steps.length;
