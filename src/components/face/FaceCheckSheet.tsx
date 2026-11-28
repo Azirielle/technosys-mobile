@@ -43,7 +43,7 @@ export default function FaceCheckSheet({ enrolled, onEnrolled, onDone }: Props) 
   useEffect(() => {
     let stopped = false;
     const snap = async () => {
-      const p = await camera.current?.takePictureAsync({ quality: 0.5, shutterSound: false }).catch(() => null);
+      const p = await camera.current?.takePictureAsync({ quality: 0.8, shutterSound: false }).catch(() => null);
       const face = p ? await findFace(p.uri).catch(() => null) : null;
       if (!p || !face) { setHint('noFace'); await wait(400); return null; } // a pause, so the tries last a few seconds
       return { ...p, face };
@@ -51,7 +51,7 @@ export default function FaceCheckSheet({ enrolled, onEnrolled, onDone }: Props) 
     (async () => {
       if (!(permission?.granted || (await askPermission()).granted)) return onDone(null);
       await Promise.race([camReady.p, wait(10000)]);
-      await wait(800); // let the person look at the camera
+      await wait(1500); // let the person look at the camera and the front camera focus (28 Nov: saved faces came out blurry)
       // 1. Straight photos (3 when enrolling)
       const straight: { uri: string; numbers: number[]; turn: number }[] = [];
       for (let i = 0; i < 12 && straight.length < (enrolled ? 1 : 3) && !stopped; i++) {
