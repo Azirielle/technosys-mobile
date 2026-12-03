@@ -8,6 +8,7 @@ export { default as ChoiceCard } from './ChoiceCard';
 export { default as Segmented } from './Segmented';
 export { default as IconChip } from './IconChip';
 export { StatusPill, StatusText, type Tone } from './Status';
+export { default as NotifyDot } from './NotifyDot';
 export { default as ListRow } from './ListRow';
 export { default as SectionLabel } from './SectionLabel';
 export { default as Notice } from './Notice';

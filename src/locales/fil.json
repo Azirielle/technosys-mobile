@@ -88,7 +88,9 @@
     "jobs": "Trabaho",
     "dtr": "DTR",
     "me": "Ako",
-    "profile": "Profile"
+    "profile": "Profile",
+    "inboxDot": "May hindi pa nababasa",
+    "jobsDot": "May bago o binagong trabaho"
   },
   "me": {
     "work": "Aking trabaho",

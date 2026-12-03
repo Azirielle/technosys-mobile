@@ -12,6 +12,7 @@ import { Feather } from '@expo/vector-icons';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import Glass from './Glass';
 import Txt from './Txt';
+import NotifyDot from './NotifyDot';
 import { haptic, useReducedMotion } from './motion';
 import { useTokens } from './useTokens';
 import { tourTarget } from './tourTargets';
@@ -20,7 +21,7 @@ export const TAB_BAR_HEIGHT = 70;
 const SLIDE_MS = 200;
 type IconName = React.ComponentProps<typeof Feather>['name'];
 
-export default function TabBar({ state, descriptors, navigation, icons, badges }: BottomTabBarProps & { icons: Record<string, IconName>; badges?: Record<string, number> }) {
+export default function TabBar({ state, descriptors, navigation, icons, dots }: BottomTabBarProps & { icons: Record<string, IconName>; /** tab name → what is waiting there (NotifyDot) */ dots?: Record<string, string | undefined> }) {
   const { c } = useTokens();
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
@@ -64,7 +65,7 @@ export default function TabBar({ state, descriptors, navigation, icons, badges }
                 label={label}
                 icon={icons[route.name] ?? 'circle'}
                 focused={focused}
-                badge={badges?.[route.name] ?? 0}
+                dot={dots?.[route.name]}
                 onPress={() => {
                   const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
                   if (!focused && !event.defaultPrevented) {
@@ -84,7 +85,7 @@ export default function TabBar({ state, descriptors, navigation, icons, badges }
   );
 }
 
-function TabButton({ label, icon, focused, badge, onPress, target }: { label: string; icon: IconName; focused: boolean; badge: number; onPress: () => void; target: string }) {
+function TabButton({ label, icon, focused, dot, onPress, target }: { label: string; icon: IconName; focused: boolean; dot?: string; onPress: () => void; target: string }) {
   const { c } = useTokens();
   const reduced = useReducedMotion();
   const grow = useSharedValue(focused ? 1 : 0);
@@ -97,16 +98,12 @@ function TabButton({ label, icon, focused, badge, onPress, target }: { label: st
       onPress={onPress}
       accessibilityRole="tab"
       accessibilityState={{ selected: focused }}
-      accessibilityLabel={badge ? `${label}, ${badge}` : label}
+      accessibilityLabel={dot ? `${label}, ${dot}` : label}
       style={{ flex: 1, height: 54, alignItems: 'center', justifyContent: 'center', gap: 2 }}
     >
       <Animated.View style={iconStyle}>
         <Feather name={icon} size={22} color={focused ? c.brand : c.ink3} />
-        {badge > 0 && (
-          <View style={{ position: 'absolute', top: -4, right: -10, minWidth: 17, height: 17, borderRadius: 9, paddingHorizontal: 4, backgroundColor: c.error, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: c.card }}>
-            <Txt variant="caption" style={{ color: c.onBrand, fontSize: 10, lineHeight: 12 }}>{badge > 9 ? '9+' : badge}</Txt>
-          </View>
-        )}
+        <NotifyDot show={!!dot} label={dot ?? ''} />
       </Animated.View>
       <Txt variant="label" style={{ fontSize: 11, color: focused ? c.brand : c.ink3 }}>{label}</Txt>
     </Pressable>
