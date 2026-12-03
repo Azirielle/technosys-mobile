@@ -127,6 +127,9 @@
     "signOutText": "You'll need your number and PIN to sign in again."
   },
   "jobs": {
+    "holidayWork": "Holiday work · {name}",
+    "restDayWork": "Rest day work · Sunday",
+    "nightShift": "Night shift · counts as {day} duty",
     "title": "Jobs",
     "today": "Today",
     "upcoming": "Coming up",

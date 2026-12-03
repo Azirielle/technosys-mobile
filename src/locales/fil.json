@@ -127,6 +127,9 @@
     "signOutText": "Kakailanganin mo ang number at PIN mo para mag-sign in ulit."
   },
   "jobs": {
+    "holidayWork": "Trabaho sa holiday · {name}",
+    "restDayWork": "Trabaho sa rest day · Linggo",
+    "nightShift": "Night shift · bilang na duty ng {day}",
     "title": "Trabaho",
     "today": "Ngayon",
     "upcoming": "Susunod",
