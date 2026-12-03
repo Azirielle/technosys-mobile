@@ -938,6 +938,9 @@ export type Database = {
       leaves: {
         Row: {
           attachment_url: string | null
+          coordinator_asked_at: string | null
+          coordinator_asked_by: string | null
+          coordinator_asked_for: string | null
           created_at: string | null
           end_date: string
           id: string
@@ -952,6 +955,9 @@ export type Database = {
         }
         Insert: {
           attachment_url?: string | null
+          coordinator_asked_at?: string | null
+          coordinator_asked_by?: string | null
+          coordinator_asked_for?: string | null
           created_at?: string | null
           end_date: string
           id?: string
@@ -966,6 +972,9 @@ export type Database = {
         }
         Update: {
           attachment_url?: string | null
+          coordinator_asked_at?: string | null
+          coordinator_asked_by?: string | null
+          coordinator_asked_for?: string | null
           created_at?: string | null
           end_date?: string
           id?: string
@@ -2532,7 +2541,6 @@ export type Database = {
           p_device_id: string
           p_lat: number
           p_lon: number
-          p_job_finished?: boolean
           p_queued_at?: string
           p_reason?: string
         }
