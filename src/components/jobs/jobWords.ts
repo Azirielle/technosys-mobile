@@ -6,7 +6,10 @@ type T = (key: string, vars?: Record<string, string | number>) => string;
 
 export const timeOf = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 export const dateOf = (iso: string) => new Date(iso).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
-export const timeRange = (job: Job) => (job.end_time ? `${timeOf(job.start_time)} – ${timeOf(job.end_time)}` : timeOf(job.start_time));
+// An end on a later day (a night shift) says so: "5:00 PM – 2:00 AM (next day)"
+export const timeRange = (job: Job) => (job.end_time
+  ? `${timeOf(job.start_time)} – ${timeOf(job.end_time)}${new Date(job.end_time).toDateString() !== new Date(job.start_time).toDateString() ? ' (next day)' : ''}`
+  : timeOf(job.start_time));
 
 /** "Just now", "3 h ago", "Yesterday", "Nov 12" */
 export function ago(iso: string, t: T) {

@@ -3,6 +3,7 @@
 // matters: today if it runs today, else its first day. "What changed" comes from job_events.
 import { supabase } from '../supabase';
 import { getMyWorkJobs, savedJobs, type MyJob } from './workApi';
+import { shiftTimes } from './shiftTimes';
 import type { Job, JobChange } from '../jobs';
 import type { CrewMember } from '../crew';
 import type { JobDetails } from '../jobDetails';
@@ -11,11 +12,9 @@ const ASSIGNMENT: Record<string, string> = { on_site: 'on_site', out_of_town: 'd
 const manilaToday = () => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
 
 function asJob(j: MyJob): Job {
-  const today = manilaToday();
-  const day = j.start_date <= today && today <= j.end_date ? today : j.start_date;
-  const at = (time: string) => new Date(`${day}T${time.slice(0, 8)}+08:00`).toISOString();
+  const { start_time, end_time } = shiftTimes(j, manilaToday());
   return {
-    id: j.id, technician_id: null, client_name: j.client_name, location: j.address, start_time: at(j.start_time), end_time: at(j.end_time),
+    id: j.id, technician_id: null, client_name: j.client_name, location: j.address, start_time, end_time,
     status: j.status === 'ongoing' ? 'scheduled' : j.status === 'done' ? 'completed' : j.status, assignment_type: ASSIGNMENT[j.work_type] ?? 'on_site',
     geofence_lat: j.site_lat, geofence_lon: j.site_lon, is_vip_hook: j.is_vip, cancellation_reason: j.cancel_reason, priority: j.priority,
   };

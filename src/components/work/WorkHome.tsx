@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useWork } from '../../lib/work/useWork';
 import { onPunchRequest } from '../../lib/work/punchRequest';
 import { getMyWorkJobs, type MyJob } from '../../lib/work/workApi';
+import { shiftTimes } from '../../lib/work/shiftTimes';
 import { getMyLeaves } from '../../lib/leaves';
 import { manilaDay, watchMyJobs, type Job } from '../../lib/jobs';
 import { useT } from '../../lib/i18n';
@@ -29,16 +30,15 @@ const ASSIGNMENT: Record<string, string> = { on_site: 'on_site', out_of_town: 'd
 /** The job you timed in on, else today's urgent (VIP) job, else today's job, else the next one; shaped like the Home card expects (one day of it). */
 function pickJob(jobs: MyJob[], timedInJobId?: string | null): { card: Job | null; job: MyJob | null } {
   const today = manilaDay(new Date());
-  const live = jobs.filter((j) => j.status !== 'cancelled' && j.end_date >= today);
+  const live = jobs.filter((j) => j.status !== 'cancelled' && shiftTimes(j, today).lastDay >= today);
   const job = live.find((j) => j.id === timedInJobId) ?? live.find((j) => j.is_vip && j.start_date <= today) ?? live.find((j) => j.start_date <= today) ?? live[0] ?? null;
   if (!job) return { card: null, job: null };
-  const day = job.start_date <= today ? today : job.start_date;
-  const at = (time: string) => new Date(`${day}T${time.slice(0, 8)}+08:00`).toISOString();
+  const { start_time, end_time } = shiftTimes(job, today);
   return {
     job,
     card: {
-      id: job.id, technician_id: null, client_name: job.client_name, location: job.address, start_time: at(job.start_time),
-      end_time: at(job.end_time), status: job.status, assignment_type: ASSIGNMENT[job.work_type] ?? 'on_site',
+      id: job.id, technician_id: null, client_name: job.client_name, location: job.address, start_time,
+      end_time, status: job.status, assignment_type: ASSIGNMENT[job.work_type] ?? 'on_site',
       geofence_lat: job.site_lat, geofence_lon: job.site_lon, is_vip_hook: job.is_vip, cancellation_reason: job.cancel_reason,
     },
   };
