@@ -91,7 +91,7 @@ export default function JobDetailsScreen() {
           {crew === null ? <Card padded={false}><SkeletonRow /><SkeletonRow /></Card> : crew.length === 0 ? <Txt variant="body" color="ink2">{t('jobs.solo')}</Txt> : (
             <Card padded={false}>
               {crew.map((m, i) => (
-                <ListRow key={m.id + m.type} icon={m.type === 'lead' ? 'award' : 'user'} title={m.id === myId ? `${m.name} (${t('job.you')})` : m.name}
+                <ListRow key={m.id + m.type} icon={m.type === 'lead' ? 'award' : 'user'} title={m.name /* crew.ts already adds (You) */}
                   subtitle={m.role} last={i === crew.length - 1}
                   right={m.phone && m.id !== myId ? (
                     <Pressable onPress={() => call(m.phone!)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('job.call', { name: m.name })}

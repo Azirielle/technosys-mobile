@@ -24,9 +24,10 @@ export async function whereAmI(): Promise<{ lat: number; lon: number } | null> {
   try {
     const perm = await Location.getForegroundPermissionsAsync();
     if (!perm.granted) return null;
-    const last = await Location.getLastKnownPositionAsync();
-    const pos = last ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
-    return { lat: pos.coords.latitude, lon: pos.coords.longitude };
+    // Last known position only: a fresh fix makes Android pop up Google's "Location Accuracy" dialog
+    // just for the "km away" line. Time in asks for a fresh fix itself.
+    const pos = await Location.getLastKnownPositionAsync();
+    return pos ? { lat: pos.coords.latitude, lon: pos.coords.longitude } : null;
   } catch {
     return null;
   }
