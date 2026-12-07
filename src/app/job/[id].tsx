@@ -1,16 +1,18 @@
 // Job details (from Home "Details" or a job on the Jobs tab): client, day and time, tags, address, the office's
 // instructions, the team (call anyone), a street map of the site and its time-in circle, and Navigate.
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useT } from '../../lib/i18n';
 import { getJob, kmBetween, whereAmI, JobDetails } from '../../lib/jobDetails';
 import { getJobCrew, CrewMember } from '../../lib/crew';
+import { loadJobMedia, type JobPhotoItem, type JobSignoffItem } from '../../lib/jobMedia';
 import { openDirections } from '../../lib/directions';
 import { supabase } from '../../lib/supabase';
 import MapView, { Circle, Marker } from '../../components/MapWrapper';
 import JobTags from '../../components/jobs/JobTags';
+import JobMediaSection from '../../components/jobs/JobMediaSection';
 import { dateOf, timeRange } from '../../components/jobs/jobWords';
 import { Button, Card, ListRow, Notice, PushedScreen, SectionLabel, SkeletonCard, SkeletonRow, Txt, useTokens } from '../../ui';
 
@@ -20,9 +22,18 @@ export default function JobDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [job, setJob] = useState<JobDetails | null>(null);
   const [crew, setCrew] = useState<CrewMember[] | null>(null);
+  const [photos, setPhotos] = useState<JobPhotoItem[]>([]);
+  const [signoff, setSignoff] = useState<JobSignoffItem | null>(null);
   const [me, setMe] = useState<{ lat: number; lon: number } | null>(null);
   const [myId, setMyId] = useState<string>();
   const [failed, setFailed] = useState(false);
+
+  const reloadMedia = useCallback(async () => {
+    if (!id) return;
+    const res = await loadJobMedia(id).catch(() => ({ photos: [], signoff: null }));
+    setPhotos(res.photos);
+    setSignoff(res.signoff);
+  }, [id]);
 
   useEffect(() => {
     if (!id) return;
@@ -32,10 +43,11 @@ export default function JobDetailsScreen() {
         if (!j) { setFailed(true); return; }
         setMyId(user?.id); setJob(j);
         getJobCrew(j, user?.id).then(setCrew).catch(() => setCrew([]));
+        reloadMedia();
         whereAmI().then(setMe);
       } catch { setFailed(true); }
     })();
-  }, [id]);
+  }, [id, reloadMedia]);
 
   const site = job?.geofence_lat != null && job?.geofence_lon != null ? { lat: job.geofence_lat, lon: job.geofence_lon } : null;
   const km = site && me ? kmBetween(me, site) : null;
@@ -90,6 +102,7 @@ export default function JobDetailsScreen() {
               ))}
             </Card>
           )}
+          <JobMediaSection jobId={job.id} jobStatus={job.status} photos={photos} signoff={signoff} onReload={reloadMedia} />
         </>
       )}
     </PushedScreen>
