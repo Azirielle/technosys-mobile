@@ -52,7 +52,11 @@ export default function ToolReportScreen() {
 
   return (
     <PushedScreen title={t('toolReport.title')} subtitle={tool?.name} backLabel={t('common.back')}
-      footer={tool ? <Button label={t('toolReport.send')} icon="send" onPress={send} loading={sending} disabled={!problem || needsNote || sending} /> : undefined}>
+      footer={tool ? <View style={{ gap: 10 }}>
+        {/* Above the button: below the photo it was off-screen */}
+        {failed && <Notice tone="error" text={t('common.noSignal')} />}
+        <Button label={t('toolReport.send')} icon="send" onPress={send} loading={sending} disabled={!problem || needsNote || sending} />
+      </View> : undefined}>
       {!tool ? <Notice tone="info" text={t('toolReport.missing')} /> : (
         <View style={{ gap: 10, marginTop: 8 }}>
           {PROBLEMS.map((p) => <ChoiceCard key={p.key} icon={p.icon} title={t(`toolReport.${p.key}`)} selected={problem === p.key} onPress={() => setProblem(p.key)} />)}
@@ -60,7 +64,6 @@ export default function ToolReportScreen() {
             <TextBox label={problem === 'other' ? t('dtrAsk.noteRequired') : t('dtrAsk.note')} value={note} onChangeText={setNote} placeholder={t('toolReport.notePlaceholder')} />
           </View>
           <PhotoPicker uri={photo} onChange={setPhoto} />
-          {failed && <Notice tone="error" text={t('common.noSignal')} />}
         </View>
       )}
     </PushedScreen>

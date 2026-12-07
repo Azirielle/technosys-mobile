@@ -72,7 +72,11 @@ export default function ToolRequestScreen() {
 
   return (
     <PushedScreen title={t('toolRequest.title')} subtitle={t('toolRequest.subtitle')} backLabel={t('common.back')}
-      footer={<Button label={chosen.length > 1 ? t('toolRequest.sendMany', { n: chosen.length }) : t('toolRequest.send')} icon="send" onPress={send} loading={sending} disabled={!chosen.length || sending} />}>
+      footer={<View style={{ gap: 10 }}>
+        {/* Above the button: at the end of the long tool list it was off-screen */}
+        {failed && <Notice tone="error" text={sentSoFar.length ? t('toolRequest.partSent', { refs: sentSoFar.join(', ') }) : t('common.noSignal')} />}
+        <Button label={chosen.length > 1 ? t('toolRequest.sendMany', { n: chosen.length }) : t('toolRequest.send')} icon="send" onPress={send} loading={sending} disabled={!chosen.length || sending} />
+      </View>}>
       <View style={{ gap: 10, marginTop: 8 }}>
         <SectionLabel>{t('toolRequest.which')}</SectionLabel>
         {!tools && !failed && <><SkeletonRow /><SkeletonRow /></>}
@@ -91,7 +95,6 @@ export default function ToolRequestScreen() {
         <Segmented label={t('toolRequest.delivery')} value={delivery} onChange={setDelivery}
           options={[{ value: 'pickup', label: t('toolRequest.pickup') }, { value: 'driver', label: t('toolRequest.driver') }]} />
         <TextBox label={t('toolRequest.why')} value={why} onChangeText={setWhy} placeholder={t('toolRequest.whyPlaceholder')} />
-        {failed && <Notice tone="error" text={sentSoFar.length ? t('toolRequest.partSent', { refs: sentSoFar.join(', ') }) : t('common.noSignal')} />}
       </View>
     </PushedScreen>
   );

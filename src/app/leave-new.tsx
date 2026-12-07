@@ -50,7 +50,11 @@ export default function LeaveNewScreen() {
 
   return (
     <PushedScreen title={t('leave.fileNew')} backLabel={t('common.back')}
-      footer={<Button label={t('leaveNew.send')} icon="send" onPress={send} loading={sending} disabled={sending} />}>
+      footer={<View style={{ gap: 10 }}>
+        {/* Above the button, not at the end of the form: there it was hidden behind the button */}
+        {!!error && <Notice tone="error" text={error} />}
+        <Button label={t('leaveNew.send')} icon="send" onPress={send} loading={sending} disabled={sending} />
+      </View>}>
       <SectionLabel>{t('leaveNew.type')}</SectionLabel>
       <View style={{ gap: 10 }}>
         {TYPES.map((x) => <ChoiceCard key={x.key} icon={x.icon} title={t(`home.leaveTypes.${x.key}`)} subtitle={t(`leaveNew.typeSub_${x.key}`)} selected={type === x.key} onPress={() => setType(x.key)} />)}
@@ -79,7 +83,6 @@ export default function LeaveNewScreen() {
           </View>
         </>
       )}
-      {!!error && <View style={{ marginTop: 14 }}><Notice tone="error" text={error} /></View>}
     </PushedScreen>
   );
 }
